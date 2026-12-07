@@ -10,13 +10,18 @@ A \textit{stream} is an (arbitrary long) sequence $\Stream = e_1 e_2 \dots e_n$ 
 
 Further, by some abuse of notation we will also use $C(X)$ for $X \in \text{dom}(C)$ to denote the set $\mu(X)$ of $C$.
 
-The following operations on complex events will be useful throughout the paper. Given a set of variables $A \subseteq \SETX$, we define the \textit{expansion} (or \textit{remapping}) of a complex event $C$ over $A$, denoted by $C[A]$, as the complex event $C'$ such that $\cinterval(C') = \cinterval(C)$, $\text{dom}(C') = \text{dom}(C) \cup A$, and for every $X \in \text{dom}(C')$:
-\[
-C'(X) = \begin{cases} 
-	C(X) & \text{if } X \in \text{dom}(C) \\
-	\emptyset & \text{if } X \in A \setminus \text{dom}(C)
-\end{cases}
-\]
+The following operations on complex events will be useful throughout the paper.
+
+%Given a set of variables $A \subseteq \SETX$, we define the \textit{expansion} (or \textit{remapping}) of a complex event $C$ over $A$, denoted by $C[A]$, as the complex event $C'$ such that $\cinterval(C') = \cinterval(C)$, $\text{dom}(C') = \text{dom}(C) \cup A$, and for every $X \in \text{dom}(C')$:
+%\[
+%C'(X) = \begin{cases} 
+%	C(X) & \text{if } X \in \text{dom}(C) \\
+%	\emptyset & \text{if } X \in A \setminus \text{dom}(C)
+%\end{cases}
+%\]
+
+We define that two complex events $C_1 = (i_1, j_1, \mu_1)$ and $C_2 = (i_2, j_2, \mu_2)$ are \emph{compatible}, denoted by $C_1 \sim C_2$, if $\mu_1(X) = \mu_2(X)$ for every $X \in \text{dom}(C_1) \cap \text{dom}(C_2)$. 
+
 We define the union of complex events $C_1$ and $C_2$, denoted by $C_1 \cup C_2$, as the complex event $C'$ such that $\cstart(C') = \min\{\cstart(C_1), \cstart(C_2)\}$, $\cend(C') = \max\{\cend(C_1), \cend(C_2)\}$, $\text{dom}(C') = \text{dom}(C_1) \cup \text{dom}(C_2)$, and for every $X \in \text{dom}(C')$:
 \[
 C'(X) = \begin{cases} 
@@ -25,11 +30,13 @@ C'(X) = \begin{cases}
 	C_2(X) & \text{if } X \in \text{dom}(C_2) \setminus \text{dom}(C_1)
 \end{cases}
 \]
+
 Further, we define the \textit{projection over} $L$ of a complex event $C$, denoted by $\pi_L(C)$, as the complex event $C'$ such that $\cinterval(C') = \cinterval(C)$, $\text{dom}(C') = \text{dom}(C) \cap L$, and $C'(X) = C(X)$ for every $X \in \text{dom}(C')$. Finally, we denote by $(i, j, \mu_\emptyset)$ the complex event with the trivial mapping $\mu_\emptyset$ such that $\text{dom}(\mu_\emptyset) = \emptyset$.
+
 
 \paragraph{Predicate of events} A \textit{predicate} is a possibly infinite set $\SETP$ of events. We say that an event $e$ satisfies predicate $P$, denoted $e \vDash P$, if, and only if, $e \in P$. We generalize this notation from events to a set of events $E$ such that $E \vDash P$ if, and only if, $e \vDash P$ for every $e \in E$. We assume a fixed set of predicates $\SETP$. Further, we assume that there is a basic set of predicates $\Pbasic \subseteq \SETP$ and $\SETP$ is the closure of $\Pbasic$ under intersection and negation (i.e., $P_1 \cap P_2 \in \SETP$ and $\SETE \setminus P \in \SETP$ for every $P, P_1, P_2 \in \SETP$) where $\SETE$ is a predicate in $\SETP$, that we usually denote by true.
 
-\paragraph{Complex event logic} In this work, we use the Complex Event Logic (CEL) introduced in [21] and implemented in CORE [11] as our basic query language for CER. The syntax of a CEL formula $\varphi$ is given by the grammar:
+\paragraph{Complex event logic} In this work, we use the Complex Event Logic (CEL) introduced in \cite{GrezRUV21} and implemented in CORE \cite{BucchiGQRV22} as our basic query language for CER. The syntax of a CEL formula $\varphi$ is given by the grammar:
 \[
 \makebox[\textwidth][s]{$
 	\varphi := R \; \big|\; \varphi \text{ AS } X 
@@ -43,19 +50,21 @@ Further, we define the \textit{projection over} $L$ of a complex event $C$, deno
 	\; \big|\; \pi_L(\varphi)
 	$}
 \]
-where $R \in \SETT$ is an event type, $X \in \SETX$ is a variable, $P \in \SETP$ is a predicate, and $L \subseteq \SETX$ is a set of variables. Given a CEL formula $\varphi$, we define its domain of variables $\text{dom}(\varphi) \subseteq \SETX$, recursively, as follows:
-\[
-\begin{aligned}
-	\text{dom}(R) &= \{R\} \\
-	\text{dom}(\varphi \text{ AS } X) &= \text{dom}(\varphi) \cup \{X\} \\
-	\text{dom}(\varphi \text{ FILTER } X[P]) &= \text{dom}(\varphi) \\
-	\text{dom}(\varphi_1 \text{ op } \varphi_2) &= \text{dom}(\varphi_1) \cup \text{dom}(\varphi_2) \quad \text{for } \text{op} \in \{\text{OR}, \text{AND}, ;, :\} \\
-	\text{dom}(\varphi^+) = \text{dom}(\varphi^\oplus) &= \text{dom}(\varphi) \\
-	\text{dom}(\pi_L(\varphi)) &= \text{dom}(\varphi) \cap L
-\end{aligned}
-\]
+where $R \in \SETT$ is an event type, $X \in \SETX$ is a variable, $P \in \SETP$ is a predicate, and $L \subseteq \SETX$ is a set of variables. 
 
-We define the semantics of a CEL formula $\varphi$ over a stream $\Stream$, recursively, as a set of complex events over $\Stream$, where every $C \in \text{\textlbrackdbl} \varphi \text{\textrbrackdbl}(\Stream)$ satisfies $\text{dom}(C) = \text{dom}(\varphi)$. In Figure 1, we define the semantics of each CEL operator like in~[11, 21].
+%Given a CEL formula $\varphi$, we define its domain of variables $\text{dom}(\varphi) \subseteq \SETX$, recursively, as follows:
+%\[
+%\begin{aligned}
+%	\text{dom}(R) &= \{R\} \\
+%	\text{dom}(\varphi \text{ AS } X) &= \text{dom}(\varphi) \cup \{X\} \\
+%	\text{dom}(\varphi \text{ FILTER } X[P]) &= \text{dom}(\varphi) \\
+%	\text{dom}(\varphi_1 \text{ op } \varphi_2) &= \text{dom}(\varphi_1) \cup \text{dom}(\varphi_2) \quad \text{for } \text{op} \in \{\text{OR}, \text{AND}, ;, :\} \\
+%	\text{dom}(\varphi^+) = \text{dom}(\varphi^\oplus) &= \text{dom}(\varphi) \\
+%	\text{dom}(\pi_L(\varphi)) &= \text{dom}(\varphi) \cap L
+%\end{aligned}
+%\]
+
+We define the semantics of a CEL formula $\varphi$ over a stream $\Stream$, recursively, as a set of complex events over $\Stream$, where every $C \in \text{\textlbrackdbl} \varphi \text{\textrbrackdbl}(\Stream)$ satisfies $\text{dom}(C) = \text{dom}(\varphi)$. In Figure 1, we define the semantics of each CEL operator like in \cite{BucchiGQRV22, GrezRUV21}.
 \cristian{TODO: agregar las citas con bibtex.}
 
 \begin{figure}[t]
@@ -73,20 +82,26 @@ We define the semantics of a CEL formula $\varphi$ over a stream $\Stream$, recu
 		\land \text{dom}(C) = \text{dom}(C') \cup \{X\} \\& \hspace{30pt}	
 		\land C(X) = {\bigcup}_{Y \in \text{dom}(C')} C'(Y)
 		\land \forall Z \in \text{dom}(C') \setminus \{X\}.\ C(Z) = C'(Z) \,\} \\
+%			\text{\textlbrackdbl} \varphi\ \text{FILTER}\ X[P] \text{\textrbrackdbl}(\Stream) 
+%		&= \{\, C 
+%		\mid C \in \text{\textlbrackdbl} \varphi \text{\textrbrackdbl}(\Stream) 
+%		\land C(X) \models P \,\} \\
 		\text{\textlbrackdbl} \varphi\ \text{FILTER}\ X[P] \text{\textrbrackdbl}(\Stream) 
 		&= \{\, C 
 		\mid C \in \text{\textlbrackdbl} \varphi \text{\textrbrackdbl}(\Stream) 
 		\land (X \in \text{dom}(C) \implies C(X) \models P) \,\} \\
 		\text{\textlbrackdbl} \varphi_1\ \text{OR}\ \varphi_2 \text{\textrbrackdbl}(\Stream) 
-		&= \{\, C[\text{dom}(\varphi_1) \cup \text{dom}(\varphi_2)]
-		\mid C \in \text{\textlbrackdbl} \varphi_1 \text{\textrbrackdbl}(\Stream) 
-		\cup 
-		\text{\textlbrackdbl} \varphi_2 \text{\textrbrackdbl}(\Stream) \,\} \\
+		&=  \text{\textlbrackdbl} \varphi_1 \text{\textrbrackdbl}(\Stream) 
+		\cup \text{\textlbrackdbl} \varphi_2 \text{\textrbrackdbl}(\Stream)\\
+%		\text{\textlbrackdbl} \varphi_1\ \text{AND}\ \varphi_2 \text{\textrbrackdbl}(\Stream) 
+%		&= \{\, C_1 \cup C_2 
+%		\mid C_1 \in \text{\textlbrackdbl} \varphi_1 \text{\textrbrackdbl}(\Stream) 
+%		\land C_2 \in \text{\textlbrackdbl} \varphi_2 \text{\textrbrackdbl}(\Stream)
+%		\land \text{interval}(C_1) = \text{interval}(C_2) \,\} \\ 
 		\text{\textlbrackdbl} \varphi_1\ \text{AND}\ \varphi_2 \text{\textrbrackdbl}(\Stream) 
-		&= \{\, C_1 \cup C_2 
-		\mid C_1 \in \text{\textlbrackdbl} \varphi_1 \text{\textrbrackdbl}(\Stream) 
-		\land C_2 \in \text{\textlbrackdbl} \varphi_2 \text{\textrbrackdbl}(\Stream)
-		\land \text{interval}(C_1) = \text{interval}(C_2) \,\} \\
+		&= \text{\textlbrackdbl} \varphi_1 \text{\textrbrackdbl}(\Stream) 
+		\cap 
+		\text{\textlbrackdbl} \varphi_2 \text{\textrbrackdbl}(\Stream) \\
 		\text{\textlbrackdbl} \varphi_1 ; \varphi_2 \text{\textrbrackdbl}(\Stream) 
 		&= \{\, C_1 \cup C_2 
 		\mid C_1 \in \text{\textlbrackdbl} \varphi_1 \text{\textrbrackdbl}(\Stream) 
@@ -112,7 +127,11 @@ We define the semantics of a CEL formula $\varphi$ over a stream $\Stream$, recu
 	\]
 	
 	\caption{Figure 1: The semantics of CEL formulas defined over a stream $\Stream = e_1 e_2\dots e_n$ where each $e_i$ is an event.}
+	
+	
 \end{figure}
+
+
 
 \paragraph{Complex Event Automata with $\epsilon$-transitions} A \textit{Complex Event Automata} (CEA) (with $\epsilon$-transitions) is a tuple $
 \mathcal{A} = (Q,\textbf{P},\textbf{X},\Delta,q_0,F)
